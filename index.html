@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Square Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #241f1b;
+    --canal: #17332f;
+    --canal-deep: #0f2422;
+    --paper: #f3ecdb;
+    --paper-shadow: #e2d6b8;
+    --orange: #e2811a;
+    --rust: #b0532a;
+    --pigeon: #93998f;
+    --line: rgba(36,31,27,0.18);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--canal);
+    background-image:
+      radial-gradient(ellipse 900px 500px at 15% -10%, rgba(226,129,26,0.10), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 100% 20%, rgba(176,83,42,0.10), transparent 55%);
+    color: var(--paper);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.5;
+  }
+
+  a { color: inherit; }
+
+  .wrap {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ---------- HERO ---------- */
+  header.hero {
+    padding: 90px 0 60px;
+    text-align: center;
+    border-bottom: 1px solid rgba(243,236,219,0.14);
+  }
+
+  .eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 18px;
+  }
+
+  h1.title {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: clamp(48px, 9vw, 88px);
+    line-height: 0.95;
+    margin: 0 0 20px;
+    letter-spacing: -0.01em;
+  }
+
+  .subhead {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: clamp(18px, 2.6vw, 24px);
+    color: var(--paper-shadow);
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  .origin {
+    max-width: 560px;
+    margin: 34px auto 0;
+    font-size: 15px;
+    color: rgba(243,236,219,0.72);
+  }
+
+  /* ---------- TICKET / RULES ---------- */
+  section.ticket-section {
+    padding: 70px 0 40px;
+  }
+
+  .ticket-label {
+    text-align: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(243,236,219,0.55);
+    margin-bottom: 28px;
+  }
+
+  .ticket {
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 4px;
+    padding: 40px 36px 32px;
+    position: relative;
+    box-shadow: 0 30px 60px -20px rgba(0,0,0,0.5);
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(36,31,27,0.035) 28px);
+  }
+
+  .ticket::before, .ticket::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 24px; height: 24px;
+    background: var(--canal-deep);
+    border-radius: 50%;
+    transform: translateY(-50%);
+  }
+  .ticket::before { left: -12px; }
+  .ticket::after { right: -12px; }
+
+  .ticket-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: rgba(36,31,27,0.55);
+    border-bottom: 1px dashed var(--line);
+    padding-bottom: 16px;
+    margin-bottom: 6px;
+  }
+
+  .rule-count {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+  }
+
+  .rule {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    padding: 18px 4px;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s ease;
+  }
+  .rule:last-of-type { border-bottom: none; }
+  .rule:hover { background: rgba(226,129,26,0.06); }
+
+  .rule-check {
+    flex: none;
+    width: 26px; height: 26px;
+    border: 1.5px solid rgba(36,31,27,0.45);
+    border-radius: 50%;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    transition: all 0.15s ease;
+  }
+  .rule.spotted .rule-check {
+    background: var(--orange);
+    border-color: var(--orange);
+    color: var(--paper);
+  }
+
+  .rule-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: rgba(36,31,27,0.4);
+    margin-top: 3px;
+    flex: none;
+    width: 14px;
+  }
+
+  .rule-text { flex: 1; }
+  .rule-title { font-weight: 600; font-size: 15.5px; }
+  .rule-note { font-size: 13.5px; color: rgba(36,31,27,0.62); margin-top: 2px; }
+  .rule.spotted .rule-title { text-decoration: line-through; text-decoration-color: rgba(36,31,27,0.35); }
+
+  .ticket-foot {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--line);
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    text-align: center;
+    min-height: 22px;
+  }
+  .verdict-go { color: var(--rust); font-weight: 700; }
+  .verdict-stay { color: rgba(36,31,27,0.5); }
+
+  .reset-btn {
+    display: block;
+    margin: 18px auto 0;
+    background: none;
+    border: 1px solid rgba(36,31,27,0.25);
+    color: rgba(36,31,27,0.6);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 7px 14px;
+    border-radius: 30px;
+    cursor: pointer;
+  }
+  .reset-btn:hover { border-color: var(--rust); color: var(--rust); }
+
+  /* ---------- DISPUTES ---------- */
+  .disputes {
+    max-width: 560px;
+    margin: 46px auto 0;
+    text-align: center;
+    font-size: 14.5px;
+    color: rgba(243,236,219,0.6);
+  }
+  .disputes strong { color: var(--paper); font-weight: 600; }
+
+  /* ---------- VARIANTS ---------- */
+  section.variants { padding: 90px 0 40px; }
+
+  .variants h2 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(30px, 4vw, 42px);
+    font-weight: 600;
+    text-align: center;
+    margin: 0 0 8px;
+  }
+  .variants .lede {
+    text-align: center;
+    color: rgba(243,236,219,0.65);
+    max-width: 480px;
+    margin: 0 auto 44px;
+    font-size: 15px;
+  }
+
+  .variant-card {
+    background: rgba(243,236,219,0.05);
+    border: 1px solid rgba(243,236,219,0.14);
+    border-radius: 6px;
+    padding: 30px 32px;
+    margin-bottom: 20px;
+  }
+
+  .variant-name {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 10px;
+  }
+
+  .swap-row {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    font-size: 15px;
+    padding: 8px 0;
+    flex-wrap: wrap;
+  }
+  .swap-row .out { color: rgba(243,236,219,0.4); text-decoration: line-through; }
+  .swap-row .arrow { color: var(--pigeon); font-family: 'Space Mono', monospace; }
+  .swap-row .in { color: var(--paper); font-weight: 500; }
+
+  /* ---------- INVENT ---------- */
+  section.invent {
+    padding: 30px 0 100px;
+    text-align: center;
+  }
+  .invent h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: clamp(26px, 3.6vw, 36px);
+    margin-bottom: 14px;
+  }
+  .invent p {
+    max-width: 500px;
+    margin: 0 auto 30px;
+    color: rgba(243,236,219,0.65);
+    font-size: 15px;
+  }
+  .prompt-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+  }
+  .chip {
+    font-family: 'Space Mono', monospace;
+    font-size: 12.5px;
+    border: 1px solid rgba(243,236,219,0.25);
+    color: rgba(243,236,219,0.75);
+    padding: 8px 14px;
+    border-radius: 30px;
+  }
+
+  footer {
+    text-align: center;
+    padding: 30px 0 50px;
+    font-size: 12.5px;
+    color: rgba(243,236,219,0.35);
+    font-family: 'Space Mono', monospace;
+  }
+
+  @media (max-width: 560px) {
+    .ticket { padding: 32px 20px 26px; }
+    header.hero { padding: 60px 0 44px; }
+  }
+</style>
+</head>
+<body>
+
+  <header class="hero">
+    <div class="wrap">
+      <div class="eyebrow">Rules established, Venice, one aimless afternoon</div>
+      <h1 class="title">The Square<br>Game</h1>
+      <p class="subhead">You may not leave the square until you've seen three of the five.</p>
+      <p class="origin">Invented to solve a very specific problem: two people, a piazza, an ice cream, and no idea whether to stay or wander on. So a rule was made. It has since ruined — and improved — several holidays.</p>
+    </div>
+  </header>
+
+  <section class="ticket-section">
+    <div class="wrap">
+      <div class="ticket-label">The five things</div>
+
+      <div class="ticket">
+        <div class="ticket-head">
+          <span>SQUARE GAME · STANDARD ED.</span>
+          <span class="rule-count"><span id="count">0</span> / 5 spotted</span>
+        </div>
+
+        <div class="rule" data-idx="0">
+          <span class="rule-num">01</span>
+          <span class="rule-check"></span>
+          <span class="rule-text">
+            <div class="rule-title">A child chasing pigeons</div>
+            <div class="rule-note">Disputed if the pigeons were merely flying off of their own accord.</div>
+          </span>
+        </div>
+
+        <div class="rule" data-idx="1">
+          <span class="rule-num">02</span>
+          <span class="rule-check"></span>
+          <span class="rule-text">
+            <div class="rule-title">Orange trousers, or shorts</div>
+            <div class="rule-note">Salmon does not count. This will be argued regardless.</div>
+          </span>
+        </div>
+
+        <div class="rule" data-idx="2">
+          <span class="rule-num">03</span>
+          <span class="rule-check"></span>
+          <span class="rule-text">
+            <div class="rule-title">A dog</div>
+            <div class="rule-note">Any dog. This one is rarely controversial.</div>
+          </span>
+        </div>
+
+        <div class="rule" data-idx="3">
+          <span class="rule-num">04</span>
+          <span class="rule-check"></span>
+          <span class="rule-text">
+            <div class="rule-title">An official of some kind</div>
+            <div class="rule-note">Street cleaner, police officer, traffic warden, vicar — anyone in a uniform doing a job.</div>
+          </span>
+        </div>
+
+        <div class="rule" data-idx="4">
+          <span class="rule-num">05</span>
+          <span class="rule-check"></span>
+          <span class="rule-text">
+            <div class="rule-title">A wheeled thing with an odd number of wheels</div>
+            <div class="rule-note">Pram, tricycle, suitcase, car — one, three, or five will do.</div>
+          </span>
+        </div>
+
+        <div class="ticket-foot" id="verdict"></div>
+        <button class="reset-btn" id="resetBtn">Reset the count</button>
+      </div>
+
+      <p class="disputes">It is not a serious game. The real fun lives in the arguing — <strong>was that truly orange, or just a shade of salmon</strong>, and <strong>did the child really chase the pigeon</strong>, or did it simply fly off on its own. Rule freely. Argue freely.</p>
+    </div>
+  </section>
+
+  <section class="variants">
+    <div class="wrap">
+      <h2>House editions</h2>
+      <p class="lede">Same principle, different square. Swap out whichever rule doesn't suit the setting.</p>
+
+      <div class="variant-card">
+        <div class="variant-name">Airport Edition</div>
+        <div class="swap-row"><span class="out">An official</span><span class="arrow">→</span><span class="in">A heavily armed police or security officer</span></div>
+        <div class="swap-row"><span class="out">A dog</span><span class="arrow">→</span><span class="in">Someone wearing a Panama hat</span></div>
+      </div>
+
+      <div class="variant-card">
+        <div class="variant-name">Office Edition</div>
+        <div class="swap-row"><span class="out">A child chasing pigeons</span><span class="arrow">→</span><span class="in">Someone visibly late for a meeting</span></div>
+        <div class="swap-row"><span class="out">A dog</span><span class="arrow">→</span><span class="in">A novelty mug</span></div>
+      </div>
+
+      <div class="variant-card">
+        <div class="variant-name">Wedding Edition</div>
+        <div class="swap-row"><span class="out">An official</span><span class="arrow">→</span><span class="in">Someone crying happily</span></div>
+        <div class="swap-row"><span class="out">Odd-wheeled object</span><span class="arrow">→</span><span class="in">A child in formalwear, already ruined</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="invent">
+    <div class="wrap">
+      <h2>Invent your own edition</h2>
+      <p>The only real rule is that there are five things, you need three, and someone has to disagree with you about at least one of them. Airport, wedding, office, waiting room, motorway service station — pick a place you're stuck in, and go.</p>
+      <div class="prompt-chips">
+        <span class="chip">Train station edition</span>
+        <span class="chip">Beach edition</span>
+        <span class="chip">Museum edition</span>
+        <span class="chip">Family gathering edition</span>
+        <span class="chip">Supermarket queue edition</span>
+      </div>
+    </div>
+  </section>
+
+  <footer>Devised in a square in Venice. Best played with an ice cream, no plan, and one willing accomplice.</footer>
+
+<script>
+  const rules = document.querySelectorAll('.rule');
+  const countEl = document.getElementById('count');
+  const verdictEl = document.getElementById('verdict');
+  const resetBtn = document.getElementById('resetBtn');
+
+  function updateVerdict() {
+    const n = document.querySelectorAll('.rule.spotted').length;
+    countEl.textContent = n;
+    if (n >= 3) {
+      verdictEl.innerHTML = '<span class="verdict-go">Three spotted — you are free to move on. Or don\u2019t.</span>';
+    } else if (n > 0) {
+      verdictEl.innerHTML = '<span class="verdict-stay">' + (3 - n) + ' more needed. Order another coffee.</span>';
+    } else {
+      verdictEl.innerHTML = '<span class="verdict-stay">Nothing spotted yet. You are staying put.</span>';
+    }
+  }
+
+  rules.forEach(r => {
+    r.addEventListener('click', () => {
+      r.classList.toggle('spotted');
+      updateVerdict();
+    });
+  });
+
+  resetBtn.addEventListener('click', () => {
+    rules.forEach(r => r.classList.remove('spotted'));
+    updateVerdict();
+  });
+
+  updateVerdict();
+</script>
+
+</body>
+</html>
